@@ -196,6 +196,7 @@ public class Trade implements ITrade {
 		blank = tradeState.blank();
 		for (TradeHistory th : tradeState.history()) {
 			TradeHistoryPair thp = new TradeHistoryPair(th, tradeState.mrName());
+			removeHistory(data.name());
 			history.add(thp);
 		}
 	}
