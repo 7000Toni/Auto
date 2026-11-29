@@ -226,7 +226,7 @@ public class TradeHistoryPlotter {
 		}
 		x += 2;		
 		boolean worseThanBreakEven = h.sl()!=Trade.NO_VAL&&((h.buy()&&h.sl()<entryPrice)||(!h.buy()&&h.sl()>entryPrice));
-		double profit = Round.round((exitPrice - entryPrice) * h.volume(), 2) * (h.buy()?1:-1);
+		double profit = h.volume()==Trade.NO_VAL?Trade.NO_VAL:(Round.round((exitPrice - entryPrice) * h.volume(), 2) * (h.buy()?1:-1));
 		double risk = (h.sl()!=Trade.NO_VAL&&worseThanBreakEven)?Round.round(Math.abs((entryPrice - h.sl()) * h.volume()), 2):Trade.NO_VAL;
 		double rr = (risk!=Trade.NO_VAL)?Round.round(profit / risk, 2):Trade.NO_VAL;
 		if (h.buy()) {
@@ -234,7 +234,7 @@ public class TradeHistoryPlotter {
 		} else {
 			gc.setFill(ColourSettings.colour(ColourIndex.SELL_HISTORY));
 		}	
-		String info = (h.volume()==Trade.NO_VAL?"PROFIT: N/A":("PROFIT: " + ((Double)profit).toString())) + "\n";	
+		String info = (profit==Trade.NO_VAL?"PROFIT: N/A":("PROFIT: " + ((Double)profit).toString())) + "\n";	
 		info += (risk==Trade.NO_VAL?"RISK: N/A":("RISK: " + ((Double)risk).toString())) + "\n";
 		info += rr==Trade.NO_VAL?"REWARD/RISK: N/A":("REWARD/RISK: " + ((Double)rr).toString());
 		Font oldFont = gc.getFont();			
