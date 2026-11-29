@@ -26,11 +26,14 @@ public class TradeHistoryPlotter {
 		private double x;
 		private double y;
 		private double width;
+		private boolean init;
 		
-		public LastTradeInfo(double x, double y, double width) {
-			this.x = x;
-			this.y = y;
-			this.width = width;
+		public LastTradeInfo() {
+			init = false;
+		}
+		
+		public boolean init() {
+			return init;
 		}
 		
 		public double x() {
@@ -44,6 +47,13 @@ public class TradeHistoryPlotter {
 		public double width() {
 			return width;
 		}
+		
+		public void setValues(double x, double y, double width) {
+			this.x = x;
+			this.y = y;
+			this.width = width;
+			init = true;
+		}
 	}
 	
 	public TradeHistoryPlotter(ChartNode chartNode) {
@@ -52,8 +62,8 @@ public class TradeHistoryPlotter {
 	
 	public void plotHistory(ArrayList<? extends ITradeHistory> history) {
 		ITradeHistory lastTrade = null;
-		LastTradeInfo lsi = null;
-		for (ITradeHistory h : history) {			
+		LastTradeInfo lsi = new LastTradeInfo();
+		for (ITradeHistory h : history) {
 			if (inRange(h)) {
 				drawLine(h, lastTrade, lsi);
 				lastTrade = h;
@@ -208,11 +218,11 @@ public class TradeHistoryPlotter {
 		double entryPrice = chart.data().tickData().get(h.entryIndex()).price();
 		double exitPrice = chart.data().tickData().get(h.exitIndex()).price();
 		if (h.tp() != Trade.NO_VAL) {
-			y = chart.priceToYCoord(h.tp()) + (h.buy()?fs:-fs*2);
+			y = chart.priceToYCoord(h.tp()) + (h.buy()?(fs-5):(-fs*2-3));
 		} else if (h.sl() != Trade.NO_VAL) {
-			y = chart.priceToYCoord(h.sl()) + (h.buy()?-fs*2:fs);
+			y = chart.priceToYCoord(h.sl()) + (h.buy()?(-fs*2-3):(fs-5));
 		} else {
-			y = chart.priceToYCoord(entryPrice) + (entryPrice>exitPrice?-fs*2:fs);
+			y = chart.priceToYCoord(entryPrice) + (entryPrice>exitPrice?(-fs*2-3):(fs-5));
 		}
 		x += 2;		
 		boolean worseThanBreakEven = h.sl()!=Trade.NO_VAL&&((h.buy()&&h.sl()<entryPrice)||(!h.buy()&&h.sl()>entryPrice));
@@ -228,7 +238,7 @@ public class TradeHistoryPlotter {
 		info += (risk==Trade.NO_VAL?"RISK: N/A":("RISK: " + ((Double)risk).toString())) + "\n";
 		info += rr==Trade.NO_VAL?"REWARD/RISK: N/A":("REWARD/RISK: " + ((Double)rr).toString());
 		Font oldFont = gc.getFont();			
-		gc.setFont(Font.font("TW Cen MT Condensed", FontWeight.NORMAL, fs));					
+		gc.setFont(Font.font("TW Cen MT Condensed", FontWeight.NORMAL, fs));		
 		if (hasRoom(lsi, gc.getFont(), info, x, y)) {
 			gc.fillText(info, x, y);
 		}
@@ -241,14 +251,14 @@ public class TradeHistoryPlotter {
 		double fs = f.getSize();
 		double width = t.getLayoutBounds().getWidth();
 		double height = fs * 2 + 3;
-		if (lsi != null) {
-			if (lsi.x() + lsi.width() > x && ((y > lsi.y() && y < lsi.y() + height) || (y < lsi.y() && lsi.y() < y + height))) {
+		if (lsi.init()) {
+			if (lsi.x() + lsi.width() > x && ((y >= lsi.y() && y <= lsi.y() + height) || (y <= lsi.y() && lsi.y() <= y + height))) {	
 				return false;
 			}
 		}
-		boolean hasRoom = x + width < ChartNode.CHT_MARGIN + chart.width() && y + height < ChartNode.CHT_MARGIN + chart.height() && y-fs+3 > ChartNode.CHT_MARGIN;
+		boolean hasRoom = x + width < ChartNode.CHT_MARGIN + chart.width() && y + height < ChartNode.CHT_MARGIN + chart.height() && y-fs+5 > ChartNode.CHT_MARGIN;
 		if (hasRoom) {
-			lsi = new LastTradeInfo(x, y, width);
+			lsi.setValues(x, y, width);
 		}
 		return hasRoom;
 	}

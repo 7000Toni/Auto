@@ -18,10 +18,7 @@ public class ChartPane extends GridPane {
 			double h = r.getHeight();
 			width = (width + SCREEN_MARGIN > w)?w - SCREEN_MARGIN:width;
 			height = (height + SCREEN_MARGIN > h)?h - SCREEN_MARGIN:height;
-			chart = new Chart(width, height, stage, ch);
-			if (replayMode) {
-				chart.chartNode().enableReplayMode(mr);
-			}
+			chart = new Chart(width, height, stage, ch, mr);
 			this.add(chart.canvas(), 0, 0);
 		} catch (Exception e) {
 			e.printStackTrace();
