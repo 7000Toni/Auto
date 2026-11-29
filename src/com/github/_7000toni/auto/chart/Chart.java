@@ -97,10 +97,7 @@ public class Chart implements ICanvasWindow {
 		cw = new CanvasWrapper(canvas, sceneGraph);		
 		sceneGraph.addNode(new TNode<ICanvasNode>(cw, null));
 		priceMargin = new PriceMargin(this, data.maxLength());		
-		cn = new ChartNode(width - priceMargin.width() - ChartNode.CHT_MARGIN, height - HSB_HEIGHT - ChartNode.CHT_MARGIN*2, stage, data, this, sceneGraph);
-		if (mr != null) {
-			cn.enableReplayMode(mr);
-		}
+		cn = new ChartNode(width - priceMargin.width() - ChartNode.CHT_MARGIN, height - HSB_HEIGHT - ChartNode.CHT_MARGIN*2, stage, data, this, sceneGraph);		
 		hsb = new HorizontalChartScrollBar(cn, 0, width - priceMargin.width(), HSB_WIDTH, HSB_HEIGHT, height - HSB_HEIGHT);	
 		menu = new ChartMenu(ChartNode.CHT_MARGIN + cn.width() + priceMargin.width(), 0, 300, cn.height(), gc, this);				
 		btnMenu = new CanvasButton(gc, priceMargin.width() - 2, HSB_HEIGHT + ChartNode.CHT_MARGIN - 2, width - priceMargin.width() + 1, height - HSB_HEIGHT - ChartNode.CHT_MARGIN + 1, "MENU", (priceMargin.width() - 2 - 34) / 2, 11);
@@ -171,6 +168,9 @@ public class Chart implements ICanvasWindow {
 		Chart.charts.add(this);
 		menu.setFunctionsMenuSceneGraph(sceneGraph, menuNode);	
 		
+		if (mr != null) {
+			cn.enableReplayMode(mr);
+		}
 		draw();
 	}
 	
