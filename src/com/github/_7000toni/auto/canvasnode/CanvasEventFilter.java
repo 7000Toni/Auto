@@ -17,49 +17,22 @@ public class CanvasEventFilter {
 		TNode<ICanvasNode> currentNode = null;
 		MouseEvent me = null;
 		ScrollEvent se = null;
-		KeyEvent ke = null;
+		ICanvasNode cn = null;
 		cw.varLock().lock();
 		try {
 			for (TNode<ICanvasNode> t : cw.sceneGraph().postOrderArray()) {	
-				ICanvasNode cn = t.element();
+				cn = t.element();
 				if (e instanceof MouseEvent) {
 					me = (MouseEvent)e;					
 					if (!cn.onNode(me.getX(), me.getY()) && !cw.dragging() || !cn.enabled()) {
 						continue;
-					}					
+					}		
 					if (!cw.dragging()) {
 						currentNode = t;
 					} else {
 						currentNode = cw.lastNode();
 						cn = currentNode.element();
-					}
-					if (cw.lastNode() != null && !currentNode.element().equals(cw.lastNode().element())) {	
-						cw.lastNode().element().onMouseExited(me);
-						cn.onMouseEntered(me);						
-					}
-					if (e.getEventType() == MouseEvent.MOUSE_DRAGGED) {	
-						cn.onMouseDragged(me);						
-						cw.setDragging(true);
-					} else if (e.getEventType() == MouseEvent.MOUSE_PRESSED) {
-						if (cw.lastFocused() == null) {
-							cn.setFocused(true);
-							cw.setLastFocused(cn);
-						} else if (cw.lastFocused() != null && !cw.lastFocused().equals(cn)) {
-							cw.lastFocused().setFocused(false);
-							cn.setFocused(true);
-							cw.setLastFocused(cn);
-						}	
-						cn.onMousePressed(me);
-					} else if (e.getEventType() == MouseEvent.MOUSE_RELEASED) {						
-						cn.onMouseReleased(me);
-						cw.setDragging(false);
-					} else if (e.getEventType() == MouseEvent.MOUSE_CLICKED) {																	
-						cn.onMouseClicked(me);
-					} else if (e.getEventType() == MouseEvent.MOUSE_MOVED) {
-						cn.onMouseMoved(me);
-					} else if (e.getEventType() == MouseEvent.MOUSE_EXITED) {
-						cn.onMouseExited(me);
-					}
+					}					
 					break;
 				} else if (e instanceof ScrollEvent) {
 					se = (ScrollEvent)e;
@@ -67,26 +40,21 @@ public class CanvasEventFilter {
 						continue;
 					}
 					currentNode = t;
-					if (e.getEventType() == ScrollEvent.SCROLL) {
-						cn.onScroll(se);
-					}
 					break;
 				} else if (e instanceof KeyEvent) {
-					ke = (KeyEvent)e;
 					if (!cn.focused() || !cn.enabled()) {
 						continue;
 					}
 					currentNode = t;
-					if (e.getEventType() == KeyEvent.KEY_PRESSED) {
-						cn.onKeyPressed(ke);
-					} else if (e.getEventType() == KeyEvent.KEY_RELEASED) {
-						cn.onKeyReleased(ke);
-					} else if (e.getEventType() == KeyEvent.KEY_TYPED) {
-						cn.onKeyTyped(ke);
-					}
 					break;
 				}
-			}		
+			}	
+		} finally {
+			cw.varLock().unlock();
+		}
+		executeCallback(e, currentNode, cn);
+		cw.varLock().lock();
+		try {
 			if (me != null) {
 				if (currentNode != null && !currentNode.equals(cw.lastNode())) {
 					cw.setLastNode(currentNode);
@@ -99,5 +67,55 @@ public class CanvasEventFilter {
 			cw.varLock().unlock();
 		}
 		cw.draw();
+	}
+	
+	private void executeCallback(Event e, TNode<ICanvasNode> currentNode, ICanvasNode cn) {
+		MouseEvent me = null;
+		ScrollEvent se = null;
+		KeyEvent ke = null;
+		if (e instanceof MouseEvent) {
+			me = (MouseEvent)e;	
+			if (cw.lastNode() != null && !currentNode.element().equals(cw.lastNode().element())) {	
+				cw.lastNode().element().onMouseExited(me);
+				cn.onMouseEntered(me);						
+			}
+			if (e.getEventType() == MouseEvent.MOUSE_DRAGGED) {	
+				cn.onMouseDragged(me);						
+				cw.setDragging(true);
+			} else if (e.getEventType() == MouseEvent.MOUSE_PRESSED) {
+				if (cw.lastFocused() == null) {
+					cn.setFocused(true);
+					cw.setLastFocused(cn);
+				} else if (cw.lastFocused() != null && !cw.lastFocused().equals(cn)) {
+					cw.lastFocused().setFocused(false);
+					cn.setFocused(true);
+					cw.setLastFocused(cn);
+				}	
+				cn.onMousePressed(me);
+			} else if (e.getEventType() == MouseEvent.MOUSE_RELEASED) {						
+				cn.onMouseReleased(me);
+				cw.setDragging(false);
+			} else if (e.getEventType() == MouseEvent.MOUSE_CLICKED) {																	
+				cn.onMouseClicked(me);
+			} else if (e.getEventType() == MouseEvent.MOUSE_MOVED) {
+				cn.onMouseMoved(me);
+			} else if (e.getEventType() == MouseEvent.MOUSE_EXITED) {
+				cn.onMouseExited(me);
+			}
+		} else if (e instanceof ScrollEvent) {
+			se = (ScrollEvent)e;
+			if (e.getEventType() == ScrollEvent.SCROLL) {
+				cn.onScroll(se);
+			}
+		} else if (e instanceof KeyEvent) {
+			ke = (KeyEvent)e;
+			if (e.getEventType() == KeyEvent.KEY_PRESSED) {
+				cn.onKeyPressed(ke);
+			} else if (e.getEventType() == KeyEvent.KEY_RELEASED) {
+				cn.onKeyReleased(ke);
+			} else if (e.getEventType() == KeyEvent.KEY_TYPED) {
+				cn.onKeyTyped(ke);
+			}
+		}
 	}
 }

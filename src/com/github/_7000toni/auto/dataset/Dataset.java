@@ -11,7 +11,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.StringTokenizer;
-import java.util.concurrent.locks.ReentrantLock;
 
 import com.github._7000toni.auto.chart.drawing.Line;
 import com.github._7000toni.auto.dataset.reader.ITickDataFileReader;
@@ -40,7 +39,6 @@ public class Dataset {
 	private long startEpochMinutes;
 	private boolean failed = false;
 	private int maxLength = 0;
-	private final ReentrantLock varLock = new ReentrantLock();
 	private String dir;
 	
 	public static class DataPair {
@@ -175,10 +173,6 @@ public class Dataset {
 	
 	public boolean failed() {
 		return failed;
-	}
-	
-	public ReentrantLock varLock() {
-		return varLock;
 	}
 	
 	public ReadOnlyIntegerProperty tickDataSize(boolean replayMode) {
