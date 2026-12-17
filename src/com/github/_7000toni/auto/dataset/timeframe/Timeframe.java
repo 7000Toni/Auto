@@ -143,15 +143,15 @@ public class Timeframe {
 	
 	private boolean checkAdd(LocalDateTime last, LocalDateTime current) {
 		if (period == 43800) {
-			return ChronoUnit.DAYS.between(last, current) > 31 || current.getMonth() != last.getMonth();
+			return ChronoUnit.DAYS.between(last, current) >= 31 || current.getMonth() != last.getMonth();
 		} else if (period == 10080) {
-			return ChronoUnit.DAYS.between(last, current) > 7 || current.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR) != last.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);
+			return ChronoUnit.DAYS.between(last, current) >= 7 || current.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR) != last.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);
 		} else if (period == 1440) {
-			return ChronoUnit.HOURS.between(last, current) > 24 || current.getDayOfWeek() != last.getDayOfWeek();
-		} else if (period < 1440) {
-			return ChronoUnit.MINUTES.between(last, current) > period || current.getMinute() % period == 0;
+			return ChronoUnit.HOURS.between(last, current) >= 24 || current.getDayOfWeek() != last.getDayOfWeek();
+		} else if (period < 1440 && 60 % period == 0) {
+			return ChronoUnit.MINUTES.between(last, current) >= period || current.getMinute() % period == 0;
 		} else {
-			return ChronoUnit.MINUTES.between(last, current) > period;
+			return ChronoUnit.MINUTES.between(last, current) >= period;
 		}
 	}
 	
