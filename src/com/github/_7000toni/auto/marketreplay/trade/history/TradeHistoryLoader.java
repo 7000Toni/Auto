@@ -90,10 +90,11 @@ public class TradeHistoryLoader {
 			if (!br.readLine().equals("Time,Position,Symbol,Type,Volume,Price,S / L,T / P,Time,Price,Commission,Swap,Profit,,")) {
 				return loadMRHistory(history);
 			}			
+			int timezone = Integer.parseInt(br.readLine());
 			String in = br.readLine();
 			while (in != null) {
 				StringTokenizer tokens = new StringTokenizer(in, ",");	
-				LocalDateTime open = LocalDateTime.parse(tokens.nextToken(), dtf).minusHours(3);
+				LocalDateTime open = LocalDateTime.parse(tokens.nextToken(), dtf).minusHours(timezone);
 				tokens.nextToken();
 				tokens.nextToken();
 				boolean buy;
@@ -110,7 +111,7 @@ public class TradeHistoryLoader {
 				}
 				tokens.nextToken();
 				tokens.nextToken();
-				LocalDateTime close = LocalDateTime.parse(tokens.nextToken(), dtf).minusHours(3);
+				LocalDateTime close = LocalDateTime.parse(tokens.nextToken(), dtf).minusHours(timezone);
 				approxHst.add(new ApproxTradeHistory(buy, open, close, Trade.NO_VAL, Trade.NO_VAL, Trade.NO_VAL));
 				in = br.readLine();
 			}
