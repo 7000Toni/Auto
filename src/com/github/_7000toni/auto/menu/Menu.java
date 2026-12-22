@@ -43,6 +43,7 @@ import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.Dragboard;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.ScrollEvent;
 import javafx.scene.input.TransferMode;
 import javafx.scene.text.Font;
@@ -155,7 +156,9 @@ public class Menu implements ICanvasWindow, IScrollBarOwner {
 			}
 			s.setTitle("Settings");
 			s.setResizable(false);
-			Scene scene = new Scene(new SettingsPane(s, 300, 630));
+			SettingsPane sp = new SettingsPane(s, 300, 630);
+			Scene scene = new Scene(sp);
+			scene.addEventFilter(KeyEvent.ANY, ev -> sp.canvasEventFilter().canvasEventFilter(ev));
 			s.setScene(scene);
 			s.show();
 		});
