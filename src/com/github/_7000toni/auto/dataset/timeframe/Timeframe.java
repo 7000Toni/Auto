@@ -59,7 +59,7 @@ public class Timeframe {
 			d = d - 7*w;			
 			h = h - 24*od;
 			if (M > 0) {
-				name += w==0&&d==0&&h==0&&m==0?"MONTHLY":"M"+M+"+";
+				name += w==0&&d==0&&h==0&&m==0?"MONTHLY":"MY"+M+"+";
 			}
 			if (w > 0) {
 				name += M==0&&d==0&&h==0&&m==0?"WEEKLY":"W"+w+"+";
@@ -191,7 +191,7 @@ public class Timeframe {
 			return tickData.get(tickIndex).candleIndex();
 		} else {
 			if (tickBased) {
-				return (int)(tickIndex/(double)period);
+				return tickIndex/period;
 			} else {
 				return indexSearch(tickIndex, 0, data.size() - 1);
 			}
@@ -217,7 +217,7 @@ public class Timeframe {
 		int size;
 		if (tickBased) {
 			if (replayMode) {
-				size = (int)((dataset.tickDataSize(replayMode).get())/(double)period);				
+				size = dataset.tickDataSize(replayMode).get()/period;				
 				if (dataset.tickDataSize(replayMode).get() % period != 0) {
 					size += 1;
 				}
@@ -228,7 +228,7 @@ public class Timeframe {
 			if (replayMode) {
 				ArrayList<Candlestick> m1Candles = dataset.m1Candles();
 				LocalDateTime currDate = m1Candles.get(dataset.m1CandlesDataSize(true).get()-1).dateTime();				
-				int startIndex = (int)((dataset.m1CandlesDataSize(true).get()-1)/(double)period);
+				int startIndex = (dataset.m1CandlesDataSize(true).get()-1)/period;
 				size = startIndex + 1;
 				if (data.get(size - 1).dateTime().isEqual(currDate)) {					
 					return size;
