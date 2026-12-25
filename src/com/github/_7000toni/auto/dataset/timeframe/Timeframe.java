@@ -50,10 +50,11 @@ public class Timeframe {
 			name = "T" + period;
 		} else {
 			int M = period/43800;
-			int w = period/10080;
-			int d = period/1440;
-			int h = period/60;
-			int m = period%60;
+			boolean z = period == 43800;
+			int w = z?0:period/10080;
+			int d = z?0:period/1440;
+			int h = z?0:period/60;
+			int m = z?0:period%60;
 			int od = d;
 			d = d - 7*w;			
 			h = h - 24*od;

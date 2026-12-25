@@ -1077,6 +1077,9 @@ public class ChartNode extends CanvasNode implements IScrollBarOwner {
 	}
 	
 	private void drawLineChartFromCandles() {
+		if (startIndex + 1 >= tf.size(replayMode, false)) {
+			return;
+		}
 		ArrayList<Candlestick> data = tf.data();
 		endMargin = false;
 		double startY = height.get() - chtDataMargin + CHT_MARGIN - (((data.get(startIndex).price(lineChartDataPoint) - lowest) / range) * (height.get() - chtDataMargin * 2));		
