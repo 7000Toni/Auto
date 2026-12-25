@@ -122,7 +122,17 @@ public class Timeframe {
 		for (int i = 1; i < candles.size(); i++) {
 			LocalDateTime l = candles.get(i).dateTime();
 			boolean add = checkAdd(last, l);
-			if (add || i == candles.size() - 1) {
+			if (!add || i == candles.size() - 1) {
+				Candlestick c = candles.get(i);
+				if (c.high() > high) {
+					high = c.high();
+				}
+				if (c.low() < low) {
+					low = c.low();
+				}			
+				close = c.close();
+			}
+			if (add || i == candles.size() - 1) {				
 				this.data.add(new Candlestick(open, high, low, close, candles.get(firstCandleIndex).dateTime(), candles.get(firstCandleIndex).firstTickIndex()));
 				open = candles.get(i).open();
 				high = candles.get(i).high();
@@ -131,14 +141,6 @@ public class Timeframe {
 				firstCandleIndex = i;
 				last = l;
 			}	
-			Candlestick c = candles.get(i);
-			if (c.high() > high) {
-				high = c.high();
-			}
-			if (c.low() < low) {
-				low = c.low();
-			}			
-			close = c.close();
 		}	
 	}
 	
